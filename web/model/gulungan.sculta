@@ -1,0 +1,5 @@
+# Penutup. Benangnya kembali tergulung.
+atas = cyl(0.8, 0.2, segs=48) | move(0,0,0.9) | mat("coral", color=(1.0,0.145,0.06), roughness=0.6) | smooth()
+bawah = cyl(0.8, 0.2, segs=48) | move(0,0,-0.9) | mat("coral", color=(1.0,0.145,0.06), roughness=0.6) | smooth()
+inti = cyl(0.4, 1.7, segs=32) | mat("kertas", color=(0.89,0.87,0.8), roughness=0.7) | smooth()
+lilit = [torus(0.55, 0.085, segs=24, rings=6) | move(0,0,-0.7 + 0.14*i) for i in range(11)] | mat("tinta", color=(0.09,0.09,0.075), roughness=0.6) | smooth()

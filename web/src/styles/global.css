@@ -1,0 +1,398 @@
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("/fonts/bricolage-grotesque.woff2") format("woff2");
+  font-weight: 500 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "DM Mono";
+  src: url("/fonts/dm-mono.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --latar: #141311;
+  --teks: #f1ede4;
+  --redup: #aca69a;
+  --garis: rgb(241 237 228 / 0.16);
+  --biru: #6f8dff;
+  --tepi: clamp(20px, 4vw, 56px);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--latar);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--teks);
+  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  font-weight: 500;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--biru);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+/* Bagian atas */
+.atas {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px var(--tepi);
+  font-size: 1rem;
+  pointer-events: none;
+}
+
+/* Tali yang lewat di belakang tulisan atas diredupkan. */
+.atas::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -28px;
+  z-index: -1;
+  background: linear-gradient(var(--latar) 35%, transparent);
+  opacity: 0.88;
+}
+
+.atas h1 {
+  margin: 0;
+  font-size: inherit;
+  font-weight: 600;
+}
+
+.atas a {
+  padding: 8px 0;
+  text-decoration-color: rgb(241 237 228 / 0.4);
+  text-underline-offset: 5px;
+  transition: text-decoration-color 0.15s;
+  pointer-events: auto;
+}
+
+.atas a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Bab. Bawaan: tersusun ke bawah, terbaca tanpa JavaScript. */
+.bab {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 80px var(--tepi) 64px;
+}
+
+.label {
+  margin: 0 0 12px;
+  color: var(--redup);
+  font-size: 1.125rem;
+}
+
+.bab h2 {
+  max-width: 13ch;
+  margin: 0;
+  font-size: clamp(2.5rem, min(4.8vw, 9.2svh), 5rem);
+  font-weight: 500;
+  line-height: 1.03;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.susulan {
+  display: block;
+}
+
+.pendukung {
+  max-width: 36ch;
+  margin: 20px 0 0;
+  color: var(--redup);
+  font-size: clamp(1.0625rem, 1.35vw, 1.25rem);
+  line-height: 1.5;
+}
+
+.pendukung + .pendukung {
+  margin-top: 0;
+}
+
+.daftar {
+  width: 100%;
+  max-width: 460px;
+  margin: 28px 0 0;
+  font-size: clamp(1rem, 1.25vw, 1.125rem);
+  line-height: 1.4;
+}
+
+.daftar div {
+  display: grid;
+  grid-template-columns: 7.25em 1fr;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--garis);
+}
+
+.daftar dt {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.daftar dd {
+  margin: 0;
+  color: var(--redup);
+}
+
+.daftar a,
+.tautan a {
+  text-decoration-color: rgb(241 237 228 / 0.4);
+  text-underline-offset: 5px;
+  transition: text-decoration-color 0.15s;
+}
+
+.daftar a:hover,
+.tautan a:hover {
+  text-decoration-color: currentColor;
+}
+
+.tautan {
+  display: flex;
+  gap: 28px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 1.125rem;
+}
+
+.tautan a {
+  display: inline-block;
+  padding: 8px 0;
+}
+
+.gambar-diam {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 46svh;
+  margin: auto 0;
+  align-self: flex-start;
+  mask-image: radial-gradient(closest-side, #000 72%, transparent);
+}
+
+#kanvas,
+.navigasi,
+.petunjuk {
+  display: none;
+}
+
+/* Mode cerita */
+.animasi #cerita {
+  height: calc(var(--total) * 110svh + 100svh);
+}
+
+.animasi #panggung {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.animasi #kanvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+
+.animasi.siap #kanvas {
+  opacity: 1;
+}
+
+.animasi .bab {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  pointer-events: none;
+}
+
+.animasi .bab:not(:first-of-type) {
+  opacity: 0;
+}
+
+.animasi .bab.aktif a {
+  pointer-events: auto;
+}
+
+.animasi .gambar-diam {
+  display: none;
+}
+
+.animasi .petunjuk {
+  display: block;
+  position: absolute;
+  bottom: 24px;
+  left: var(--tepi);
+  margin: 0;
+  color: var(--redup);
+  font-size: 0.9375rem;
+}
+
+/* Penanda bab: garis pendek, yang aktif lebih panjang. */
+.animasi .navigasi {
+  position: fixed;
+  z-index: 3;
+  right: calc(var(--tepi) - 4px);
+  bottom: 12px;
+  display: flex;
+}
+
+.navigasi a {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 36px;
+}
+
+.navigasi a::before {
+  content: "";
+  width: 20px;
+  height: 2px;
+  background: var(--teks);
+  opacity: 0.35;
+  transition: opacity 0.2s;
+}
+
+.navigasi a:hover::before {
+  opacity: 0.8;
+}
+
+.navigasi a[aria-current]::before {
+  height: 4px;
+  opacity: 1;
+}
+
+@media (min-aspect-ratio: 6/5) {
+  .bab h2 {
+    max-width: min(13ch, 46vw);
+  }
+
+  .daftar {
+    max-width: min(460px, 36vw);
+  }
+
+  .pendukung {
+    max-width: min(36ch, 36vw);
+  }
+}
+
+@media (max-aspect-ratio: 6/5) {
+  .bab {
+    padding-bottom: 68px;
+  }
+
+  .label {
+    margin-bottom: 8px;
+    font-size: 1rem;
+  }
+
+  .bab h2 {
+    font-size: clamp(1.875rem, min(9.6vw, 5.4svh), 4rem);
+  }
+
+  .pendukung {
+    margin-top: 12px;
+  }
+
+  .daftar {
+    margin-top: 16px;
+    font-size: 0.9375rem;
+  }
+
+  .daftar div {
+    grid-template-columns: 6.25em 1fr;
+    gap: 8px;
+    padding: 7px 0;
+  }
+
+  .animasi .petunjuk {
+    bottom: 44px;
+  }
+
+  .animasi .navigasi {
+    left: calc(var(--tepi) - 4px);
+    right: auto;
+  }
+
+  .navigasi a {
+    width: 26px;
+  }
+
+  .navigasi a::before {
+    width: 18px;
+  }
+}
+
+/* HP yang direbahkan */
+@media (max-height: 480px) {
+  .bab {
+    padding-top: 56px;
+    padding-bottom: 44px;
+  }
+
+  .animasi .label {
+    display: none;
+  }
+
+  .bab h2 {
+    font-size: 1.625rem;
+  }
+
+  .daftar {
+    max-width: 42vw;
+    margin-top: 12px;
+    font-size: 0.875rem;
+  }
+
+  .daftar div {
+    grid-template-columns: 6em 1fr;
+    gap: 8px;
+    padding: 4px 0;
+  }
+}
+
+/* HP yang layarnya pendek */
+@media (max-aspect-ratio: 6/5) and (max-height: 680px) {
+  .bab h2 {
+    max-width: none;
+    font-size: 1.625rem;
+    line-height: 1.08;
+  }
+
+  .daftar {
+    margin-top: 12px;
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+
+  .daftar div {
+    padding: 5px 0;
+  }
+}

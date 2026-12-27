@@ -1,0 +1,3 @@
+# Bab 2. Kuntum kecil di sekitar bunga dari tali.
+kelopak = [sphere(0.5, segs=24) | scale(0.62,0.16,1) | move(0,0,0.56) | rot(0,72*i,0) for i in range(5)] | mat("putih", color=(0.8,0.78,0.7), roughness=0.5) | smooth()
+putik = sphere(0.2, segs=20) | move(0,-0.1,0) | mat("biru", color=(0.03,0.095,1.0), roughness=0.5) | smooth()

@@ -1,0 +1,5 @@
+# Hanya di laptop
+arsip/
+video/*.mp4
+.env*
+node_modules/

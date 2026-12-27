@@ -1,0 +1,116 @@
+---
+import "../styles/global.css";
+import { PORTOFOLIO, bab, susunJadwal } from "../data/bab";
+
+const judul = "Benang | Perjalanan Daffa Raihan";
+const deskripsi =
+  "Hal yang dulu membuat saya menyerah, sekarang paling saya sukai. Perjalanan Daffa Raihan, dari matematika sampai jadi developer.";
+const { total } = susunJadwal();
+const gambarShare = new URL("/og.png", Astro.site);
+
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{judul}</title>
+    <meta name="description" content={deskripsi} />
+    <link rel="canonical" href={Astro.site} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:url" content={Astro.site} />
+    <meta property="og:title" content={judul} />
+    <meta property="og:description" content={deskripsi} />
+    <meta property="og:image" content={gambarShare} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#141311" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link
+      rel="preload"
+      href="/fonts/bricolage-grotesque.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <script is:inline>
+      // Nyalakan mode cerita sebelum halaman tampil. Kalau skrip utama gagal
+      // dimuat, kembali ke versi biasa supaya semua teks tetap terbaca.
+      if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+        document.documentElement.classList.add("animasi");
+        setTimeout(function () {
+          if (!window.ceritaSiap) document.documentElement.classList.remove("animasi");
+        }, 6000);
+      }
+    </script>
+  </head>
+  <body>
+    <header class="atas">
+      <h1>Daffa Raihan</h1>
+      <a href={PORTOFOLIO}>Langsung ke portofolio</a>
+    </header>
+
+    <main id="cerita" style={`--total:${total}`}>
+      <div id="panggung">
+        <canvas id="kanvas" aria-hidden="true"></canvas>
+
+        {
+          bab.map((b, i) => (
+            <section class="bab" id={b.id} aria-labelledby={`judul-${b.id}`}>
+              <img
+                class="gambar-diam"
+                src={`/diam/${b.id}.webp`}
+                width="400"
+                height="400"
+                alt=""
+                loading="lazy"
+              />
+              {b.label && <p class="label">{b.label}</p>}
+              <h2 id={`judul-${b.id}`}>
+                {b.utama}
+                {b.susulan && <span class="susulan">{b.susulan}</span>}
+              </h2>
+              {b.pendukung.map((baris) => (
+                <p class="pendukung">{baris}</p>
+              ))}
+              {b.daftar && (
+                <dl class="daftar">
+                  {b.daftar.map((d) => (
+                    <div>
+                      <dt>{d.tautan ? <a href={d.tautan}>{d.nama}</a> : d.nama}</dt>
+                      <dd>{d.isi}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              {i === bab.length - 1 && (
+                <ul class="tautan">
+                  <li>
+                    <a href={PORTOFOLIO}>Portofolio</a>
+                  </li>
+                  <li>
+                    <a href={`${PORTOFOLIO}/#contact`}>Kontak</a>
+                  </li>
+                </ul>
+              )}
+            </section>
+          ))
+        }
+
+        <p class="petunjuk" aria-hidden="true">Scroll untuk menarik talinya</p>
+      </div>
+    </main>
+
+    <nav class="navigasi" aria-label="Bab">
+      {bab.map((b) => <a href={`#${b.id}`} aria-label={b.nama} title={b.nama} />)}
+    </nav>
+
+    <script>
+      import "../scripts/cerita";
+    </script>
+  </body>
+</html>
