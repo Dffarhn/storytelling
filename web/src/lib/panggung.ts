@@ -321,12 +321,12 @@ export async function buatPanggung(kanvas: HTMLCanvasElement, urutan: NamaBentuk
     { bentuk: "diajak", buat: layar("keepup", 3, 1.9), di: [1.0, 1.05, -0.4], putar: [0, -0.18, 0.02] },
     { bentuk: "terbang", buat: layar("halalmate", 3.1, 1.74), di: [0.25, -1.45, -0.4], putar: [0, -0.14, -0.015] },
     { bentuk: "bingkai", buat: layar("mibebi", 4.8, 3.05), di: [0, 0, -0.12] },
-    { bentuk: "project", buat: layar("imuii", 4.5, 2.4, "aluminium", 0.045), di: [-0.25, 1, -0.2], putar: [0, -0.2, 0.015], masuk: [0, 7, 0] },
+    { bentuk: "project", buat: layar("imuii", 4.5, 2.4, "aluminium", 0.045), di: [-0.25, 1, -0.2], putar: [0, -0.2, 0.015] },
     { bentuk: "project", buat: layar("mibebi", 2.5, 1.45), di: [-1.85, -1.4, 0.35], putar: [0, 0.16, -0.02] },
     { bentuk: "project", buat: layar("ahlan", 2.3, 1.6), di: [1.55, -1.3, 0.55], putar: [0, -0.24, 0.02] },
     { bentuk: "project", buat: layar("halalmate", 1.9, 1.07), di: [0.05, -2.02, 1], putar: [0, -0.04, -0.015] },
     { bentuk: "medali", buat: medali, di: [0.02, -0.85, 0.05], putar: [0.05, -0.3, 0.03], masuk: [0, 9, 0], keluar: [0, 9, 0] },
-    { bentuk: "laptop", buat: laptop, di: [0, MEJA, 0], diam: true },
+    { bentuk: "laptop", buat: laptop, di: [0, MEJA, 0], masuk: [0, -7, 0], keluar: [0, -7, 0], diam: true },
     { bentuk: "gulungan", buat: async () => {
       const g = await model("gulungan", { atas: "kayu", bawah: "kayu", inti: "kayu" }, "biru")();
       g.scale.setScalar(1.15);

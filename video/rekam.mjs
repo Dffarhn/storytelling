@@ -101,6 +101,7 @@ const GAYA = `
   .bab { padding: 0 80px 202px 38px !important; }
   .bab > * { opacity: var(--teks, 0); }
   .bab h2, #pembuka p + p { max-width: none !important; font-size: 47px !important; line-height: 1.05 !important; }
+  #pembuka p + p { font-size: 42px !important; }
   .label { font-size: 20px !important; margin-bottom: 10px !important; }
   .pendukung { font-size: 21px !important; line-height: 1.4 !important; max-width: none !important; }
   .daftar { max-width: none !important; font-size: 17.5px !important; }
