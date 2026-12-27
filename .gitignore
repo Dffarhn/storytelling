@@ -1,5 +1,8 @@
 # Hanya di laptop
 arsip/
 video/*.mp4
+video/*.wav
+video/suara/
+__pycache__/
 .env*
 node_modules/

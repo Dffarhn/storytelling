@@ -17,7 +17,7 @@ Versi lengkapnya ada di folder `web`. Tahap 1 sampai 9 di bawah adalah latihan m
 
 Setelah mengubah gambar, jalankan `npm run gambar-diam` supaya versi tanpa animasi ikut baru. Perintah lain ada di `web/README.md`.
 
-Video untuk Instagram dan TikTok dibuat dari website ini juga. Jalankan `npm run build` dan `npx astro preview --port 4331` di folder `web`, lalu `node video/rekam.mjs` dari folder utama.
+Video untuk Instagram dan TikTok dibuat dari website ini juga. Jalankan `npm run build` dan `npx astro preview --port 4331` di folder `web`, lalu `node video/rekam.mjs` dari folder utama. Suaranya dibuat lebih dulu dengan `python suara.py` lalu `python musik.py` di folder `video`. Keduanya perlu `ffmpeg` dan paket Python `edge-tts`, `numpy`, `scipy`, `soundfile`.
 
 Baca `PRD.md` dulu. Kerjakan berurutan, dan lanjut hanya kalau bagian "Selesai bila" sudah terpenuhi.
 

@@ -1,8 +1,9 @@
 // Merekam website jadi video vertikal 1080x1920 untuk Instagram Stories dan TikTok.
+// Suaranya dibuat dulu: python suara.py, lalu python musik.py (di folder video).
 // Jalankan "npm run build" dan "npx astro preview --port 4331" di folder web, lalu: node video/rekam.mjs
 // Coba beberapa gambar saja: node video/rekam.mjs coba 1 6.5 20
-import { spawn, execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { spawn, spawnSync, execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as tidur } from "node:timers/promises";
@@ -14,29 +15,23 @@ const PEKERJA = 3;
 const chrome = process.env.CHROME_PATH ?? "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const kerja = mkdtempSync(join(tmpdir(), "rekam-"));
 
-// ---- Urutan waktu: [detik, posisi cerita] ----
+// ---- Urutan waktu: [detik, posisi cerita]. Jadwalnya mengikuti voice over ----
+const waktu = JSON.parse(readFileSync(join(import.meta.dirname, "waktu.json"), "utf8"));
 const { jadwal, total } = susunJadwal();
-const lama = [2.1, 2.3, 2.5, 3.2, 3, 3.5, 3.8, 4.8, 4.8, 4.3, 3.6];
-const PINDAH = 1.15;
-const PEMBUKA = 2.6;
-const MUNDUR = 1.3;
+const PEMBUKA = waktu.pembuka;
+const MUNDUR = waktu.tiba[1] - PEMBUKA;
+const DURASI = waktu.durasi;
 const kusut = jadwal[bab.findIndex((b) => b.id === "kusut")].mulai;
 const kunci = [
   [0, kusut + 0.1],
   [PEMBUKA, kusut + 0.3],
-  [PEMBUKA + MUNDUR, 0],
 ];
-let detik = PEMBUKA + MUNDUR;
-bab.forEach((b, i) => {
+bab.forEach((_, i) => {
   const { mulai, pindah } = jadwal[i];
-  detik += lama[i];
-  kunci.push([detik, i === bab.length - 1 ? total : pindah + 0.02]);
-  if (i < bab.length - 1) {
-    detik += PINDAH;
-    kunci.push([detik, jadwal[i + 1].mulai + 0.05]);
-  }
+  const berikut = waktu.tiba[i + 2];
+  kunci.push([waktu.tiba[i + 1], i ? mulai + 0.05 : 0]);
+  kunci.push(berikut ? [berikut - waktu.pindah, pindah + 0.02] : [DURASI - 0.6, total]);
 });
-const DURASI = detik + 0.6;
 
 // Interpolasi mulus yang tidak pernah kelewatan dari titiknya (Fritsch-Carlson).
 const lereng = kunci.slice(1).map(([t, p], i) => (p - kunci[i][1]) / (t - kunci[i][0]));
@@ -98,16 +93,16 @@ const JAM = `(() => {
 })()`;
 const GAYA = `
   .atas, .navigasi, .petunjuk { display: none !important; }
-  .bab { padding: 0 80px 202px 38px !important; }
+  .bab { padding: 0 98px 202px 38px !important; }
   .bab > * { opacity: var(--teks, 0); }
-  .bab h2, #pembuka p + p { max-width: none !important; font-size: 47px !important; line-height: 1.05 !important; }
-  #pembuka p + p { font-size: 42px !important; }
+  .bab h2, #pembuka p + p { max-width: none !important; font-size: 45px !important; line-height: 1.05 !important; }
+  #pembuka p + p { font-size: 39px !important; }
   .label { font-size: 20px !important; margin-bottom: 10px !important; }
   .pendukung { font-size: 21px !important; line-height: 1.4 !important; max-width: none !important; }
   .daftar { max-width: none !important; font-size: 17.5px !important; }
   .daftar div { grid-template-columns: 6.4em 1fr !important; }
   .daftar a { text-decoration: none; }
-  #pembuka { position: absolute; left: 38px; right: 80px; bottom: 202px; }
+  #pembuka { position: absolute; left: 38px; right: 98px; bottom: 202px; }
   #pembuka p { margin: 0; letter-spacing: -.03em; white-space: nowrap; }
   #pembuka p:first-child { font-size: 20px; letter-spacing: 0; color: var(--redup); margin-bottom: 10px; }
   *, *::before { transition: none !important; }
@@ -156,8 +151,14 @@ async function bukaHalaman(no) {
   await kirim("Page.addScriptToEvaluateOnNewDocument", { source: JAM });
   await kirim("Emulation.setDeviceMetricsOverride", { width: 540, height: 960, deviceScaleFactor: 2, mobile: false });
   await kirim("Page.navigate", { url: ALAMAT });
-  await tidur(9000);
-  if (!(await js(`document.documentElement.classList.contains("siap")`))) throw new Error("3D belum siap");
+  let siap = false;
+  for (let i = 0; i < 90 && !siap; i++) {
+    await tidur(500);
+    siap = await js(`document.documentElement?.classList.contains("siap") ?? false`);
+  }
+  if (!siap) throw new Error("3D belum siap setelah 45 detik");
+  // Benda bab berikutnya masih dimuat setelah itu.
+  await tidur(8000);
   await js(SIAPKAN);
   await tidur(300);
   await js("__beku()");
@@ -174,7 +175,7 @@ async function bukaHalaman(no) {
     const { data } = await kirim("Page.captureScreenshot", { format: "jpeg", quality: 96 });
     return Buffer.from(data, "base64");
   };
-  return { maju, potret, tutup: () => (ws.close(), proses.kill()) };
+  return { maju, potret, tutup: () => kirim("Browser.close") };
 }
 
 /** Memajukan halaman dari sedikit sebelumnya, supaya gerakannya sama persis di tiap potongan. */
@@ -217,8 +218,14 @@ if (process.argv[2] === "coba") {
     })
   );
   const hasil = join(import.meta.dirname, "benang-story.mp4");
+  // Dua putaran, supaya kerasnya pas di -14 LUFS seperti standar aplikasi.
+  const suara = join(import.meta.dirname, "campuran.wav");
+  const target = "loudnorm=I=-14:TP=-1.5:LRA=11";
+  const ukur = spawnSync("ffmpeg", ["-hide_banner", "-i", suara, "-af", `${target}:print_format=json`, "-f", "null", "-"], { encoding: "utf8" }).stderr;
+  const u = JSON.parse(ukur.slice(ukur.lastIndexOf("{"), ukur.lastIndexOf("}") + 1));
+  const norma = `${target}:linear=true:measured_I=${u.input_i}:measured_TP=${u.input_tp}:measured_LRA=${u.input_lra}:measured_thresh=${u.input_thresh}:offset=${u.target_offset}`;
   execFileSync("ffmpeg", [
-    "-v", "error", "-y", "-framerate", String(FPS), "-i", join(gambar, "%05d.jpg"),
+    "-v", "error", "-y", "-framerate", String(FPS), "-i", join(gambar, "%05d.jpg"), "-i", suara, "-af", norma, "-ar", "48000", "-c:a", "aac", "-b:a", "192k",
     "-vf", `scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,fade=t=out:st=${DURASI - 0.4}:d=0.4`,
     "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-profile:v", "high",
     "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",

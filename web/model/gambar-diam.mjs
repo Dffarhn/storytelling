@@ -70,5 +70,4 @@ for (const [i, nama] of id.entries()) {
   writeFileSync(join(tujuan, `${nama}.webp`), Buffer.from(data, "base64"));
   console.log("jadi:", nama);
 }
-ws.close();
-proses.kill();
+await kirim("Browser.close");
